@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LeakLens privacy checker</title>
+<meta name="claude:search" content="LeakLens is a website that finds private details in images, PDFs and text files, such as Aadhaar numbers, cards, passwords, GPS tags and QR codes. A person opens a file, picks what to hide, and gets a blacked-out copy that is scanned again. Single navy blue colour with frosted glass panels and a moving lens. Also known as a redaction tool or metadata remover.">
+<meta name="description" content="Find ID numbers, passwords, hidden locations and risky QR codes in a file, and black them out before you share it. Everything runs in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ground" aria-hidden="true"><i></i></div>
+<header class="top">
+  <button class="brand" id="home" type="button">Leak<span>Lens</span></button>
+  <nav id="nav"><a href="#how">How it works</a><a href="#finds">What it finds</a><a href="#limits">Limits</a></nav>
+  <ol class="trail" id="trail" aria-label="Progress" hidden><li>Check</li><li>Choose</li><li>Save</li></ol>
+  <button class="btn" id="new" type="button" hidden>Check another file</button>
+  <button class="btn main dock" id="dock" type="button" tabindex="-1" aria-hidden="true">Choose a file</button>
+</header>
+
+<div id="site">
+<section class="hero wrap">
+  <div class="pitch">
+    <h1>Check what a file gives away before you share it</h1>
+    <p>LeakLens finds ID numbers, passwords, hidden locations and risky QR codes, then blacks out the ones you choose.</p>
+    <div class="drop glass" id="drop">
+      <button class="btn main" id="choose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5M4 15v5h16v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Choose a file</button>
+      <p>or drop it anywhere, or paste a screenshot</p>
+      <small>Image, PDF or text, up to 25 MB</small>
+      <input type="file" id="file" hidden accept="image/*,.pdf,.txt,.csv,.md,.log">
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <p class="local">Your file stays in this browser tab and is never uploaded. No file ready? <a href="#samples">Try a sample</a></p>
+  </div>
+  <figure class="demo">
+    <div class="stage" id="stage">
+      <div class="paper" id="paper"></div>
+      <div class="paper seen" id="seen" aria-hidden="true"></div>
+      <div class="lens" id="lens" aria-hidden="true"></div>
+    </div>
+    <figcaption><span id="stamp"></span><button class="link" id="replay" type="button">Play again</button></figcaption>
+  </figure>
+</section>
+
+<section class="wrap" id="samples">
+  <h2>Try a sample</h2>
+  <div class="shots" id="shots"></div>
+</section>
+
+<section class="wrap" id="how">
+  <h2>How it works</h2>
+  <ol class="steps glass">
+    <li><h3>Read</h3><p>Text comes straight from PDFs. Pictures and scans are read with Tesseract, an open-source text recogniser.</p></li>
+    <li><h3>Detect</h3><p>Patterns find private details, and checksums confirm Aadhaar and card numbers. Metadata and QR codes are opened too.</p></li>
+    <li><h3>Choose</h3><p>Each finding is marked with the reason it was flagged. You decide what to hide, and can draw over anything else.</p></li>
+    <li><h3>Verify</h3><p>The new copy is scanned again. If something you hid can still be found, the download is blocked.</p></li>
+  </ol>
+</section>
+
+<section class="wrap" id="finds">
+  <h2>What it finds</h2>
+  <dl class="finds glass">
+    <div><dt><i class="high"></i>High risk</dt><dd>Aadhaar, PAN and passport numbers, bank cards and accounts, passwords, PINs and OTPs, GPS location in photos, QR links with scam signs</dd></div>
+    <div><dt><i class="medium"></i>Medium risk</dt><dd>Phone numbers, UPI IDs, payment QR codes, dates of birth, email addresses, names beside a label such as "Name:"</dd></div>
+    <div><dt><i class="low"></i>Low risk</dt><dd>IFSC codes, Indian cities and states, PIN codes, ordinary QR codes</dd></div>
+  </dl>
+</section>
+
+<section class="wrap limits" id="limits">
+  <h2>What it can miss</h2>
+  <ul>
+    <li>Malayalam, Hindi and other non-English text</li>
+    <li>Blurred, handwritten or sideways text in pictures</li>
+    <li>Names without a label, unless they match the file's author</li>
+    <li>Faces, signatures and number plates, which you can cover by hand</li>
+  </ul>
+  <p>Always look at the safe copy before you send it. A safe PDF is made of page images, so its text can no longer be selected.</p>
+</section>
+<footer class="wrap"><p>LeakLens, a mini project in cybersecurity and data privacy, 2026-2027</p><button class="btn" id="again" type="button">Check a file</button></footer>
+</div>
+
+<main id="busy" hidden><div role="status"><div class="scan" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><span></span></div><h1 id="busy-title"></h1><p id="busy-text"></p><button class="btn" id="cancel" type="button">Cancel</button></div></main>
+
+<main id="work" data-view="list" hidden>
+  <div class="seg views" id="views" role="group" aria-label="View">
+    <button type="button" data-view="list">Findings</button><button type="button" data-view="doc">Document</button>
+  </div>
+  <section class="viewer" aria-label="File preview">
+    <div class="viewer-bar glass">
+      <h1 class="filename" id="filename"></h1>
+      <div class="seg" id="compare" role="group" aria-label="Version shown" hidden>
+        <button type="button" data-show="before">Original</button><button type="button" data-show="after">Safe copy</button>
+      </div>
+      <div class="seg zoom" id="zoom" role="group" aria-label="Zoom">
+        <button type="button" data-step="-1" aria-label="Zoom out">&minus;</button><output id="zoom-value">100%</output><button type="button" data-step="1" aria-label="Zoom in">+</button>
+      </div>
+      <button class="btn" id="draw" type="button" aria-pressed="false">Hide an area by hand</button>
+    </div>
+    <p class="hint glass" id="hint" role="status" hidden>Drag over any part of the page to hide it. Select a hidden area to remove it.</p>
+    <div class="pages" id="pages" tabindex="0" aria-label="Pages"></div>
+  </section>
+  <aside class="panel glass" id="panel"></aside>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
